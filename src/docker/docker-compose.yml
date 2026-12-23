@@ -1,4 +1,16 @@
 # This is the docker compose config file
+#
+# Security notes:
+# - Set NEO4J_PASSWORD to a strong, unique password before starting, e.g.
+#   in a local .env file next to this compose file (never commit it):
+#     NEO4J_PASSWORD=<strong-password>
+#   Use the same value for the application's NEO4J_PASSWORD setting.
+#   Compose fails to start if it is not set, instead of falling back to a
+#   publicly known default credential.
+# - The ports are bound to localhost only, so the database is not reachable
+#   from other machines on the network.
+# - APOC is not installed: nothing in this project uses it, and its file
+#   import/export features widen the attack surface.
 version: '3'
 
 volumes:
@@ -11,12 +23,7 @@ services:
     volumes:
       - local_neo4j_data:/data:Z
     ports:
-      - "7474:7474"
-      - "7687:7687"
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
     environment:
-      - NEO4J_AUTH=neo4j/test
-      - NEO4J_apoc_export_file_enabled=true
-      - NEO4J_apoc_import_file_enabled=true
-      - NEO4J_apoc_import_file_use__neo4j__config=true
-      - NEO4JLABS_PLUGINS=["apoc"]
-
+      - NEO4J_AUTH=neo4j/${NEO4J_PASSWORD:?NEO4J_PASSWORD must be set to a strong password}
